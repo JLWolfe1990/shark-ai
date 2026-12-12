@@ -1,5 +1,6 @@
-// Cloudflare Worker serving the Sharke static site from the existing Civo object store.
-const CIVO_BASE = 'https://objectstore.nyc1.civo.com/j-cubed/shark-ai';
+// Cloudflare Worker serving the Sharke static site from Workers static assets
+// (dist/, uploaded by `wrangler deploy`). The Worker runs first so it can keep
+// the SPA fallback, content types, and cache/security headers below.
 const DEPLOY_VERSION = '2026-07-23.7';
 
 const CONTENT_TYPES = {
@@ -27,12 +28,11 @@ function objectPath(pathname) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const path = objectPath(url.pathname);
-    const upstream = await fetch(`${CIVO_BASE}${path}`, {
-      headers: { 'accept-encoding': request.headers.get('accept-encoding') || '' },
-    });
+    // html_handling is "none" in wrangler.jsonc, so /index.html is served as-is.
+    const upstream = await env.ASSETS.fetch(new Request(`https://assets.local${path}`));
 
     if (!upstream.ok && path !== '/index.html') {
       return new Response('Not found', { status: 404 });
