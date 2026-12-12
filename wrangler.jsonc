@@ -4,6 +4,14 @@
   "main": "worker.js",
   "account_id": "d26416049d31166eb145d47d7b4f2a86",
   "compatibility_date": "2026-07-22",
+  // Site files ship with the Worker (replaces the Civo j-cubed/shark-ai bucket).
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
